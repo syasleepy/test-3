@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart English RPH Studio</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & Babel -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-area, #print-area * {
+        visibility: visible;
+      }
+      #print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased font-sans">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    /* DSKP CURRICULUM DATABASE (Years 1 to 6) */
+    const SYLLABUS_DB = {
+      "Year 1": {
+        topics: [
+          { id: "y1-intro", title: "Introduction Unit: Friends", theme: "World of Self, Family and Friends", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.2 Understand with support specific information and details of very simple phrases and sentences" },
+          { id: "y1-u1", title: "Unit 1: At School", theme: "World of Self, Family and Friends", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.5 Name or describe objects using suitable words from word sets" },
+          { id: "y1-u2", title: "Unit 2: Let's Play", theme: "World of Stories", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.2 Understand specific information and details of very simple phrases and sentences" },
+          { id: "y1-u3", title: "Unit 3: Pet Show", theme: "World of Knowledge", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.2 Communicate basic information intelligibly for a range of purposes", learningStandard: "4.2.4 Name or describe objects using suitable words from word sets" },
+          { id: "y1-u4", title: "Unit 4: Lunchtime", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.1 Understand with support the main idea of very simple phrases and sentences" }
+        ],
+        standardsBySkill: {
+          "Listening": {
+            content: ["1.1 Recognise and reproduce target language sounds", "1.2 Understand meaning in a variety of familiar contexts", "1.3 Use appropriate listening strategies in a variety of contexts"],
+            learning: [
+              "1.1.1 Recognise and reproduce with support a limited range of high frequency target language phonemes",
+              "1.2.1 Understand with support the main idea of very simple phrases and sentences",
+              "1.2.2 Understand with support specific information and details of very simple phrases and sentences",
+              "1.2.3 Understand with a high degree of support very short simple narratives",
+              "1.2.4 Understand short basic supported classroom instructions",
+              "1.2.5 Understand short supported questions",
+              "1.3.1 Predict words they will hear by using knowledge of a topic"
+            ]
+          },
+          "Speaking": {
+            content: ["2.1 Communicate simple information intelligibly", "2.2 Use appropriate communication strategies", "2.3 Communicate appropriately to a small or large group"],
+            learning: [
+              "2.1.1 Give very basic personal information using fixed phrases",
+              "2.1.2 Find out about very basic personal information using fixed phrases",
+              "2.1.3 Express basic likes and dislikes",
+              "2.1.4 Greet, say goodbye, and express thanks using suitable fixed phrases",
+              "2.1.5 Name or describe objects using suitable words from word sets",
+              "2.2.2 Ask for attention or help from a teacher or classmate using one word or a fixed phrase",
+              "2.3.1 Introduce self to an audience using fixed phrases"
+            ]
+          },
+          "Reading": {
+            content: ["3.1 Recognise words in linear and non-linear texts by using knowledge of sounds of letters", "3.2 Understand a variety of linear and non-linear print and digital texts by using appropriate reading strategies", "3.3 Read independently for information and enjoyment"],
+            learning: [
+              "3.1.1 Identify and recognise the shapes of the letters in the alphabet",
+              "3.1.2 Recognise and sound out with support beginning, medial and final sounds in a word",
+              "3.1.3 Blend phonemes (CVC, CCVC)",
+              "3.1.4 Segment phonemes (CVC, CCVC)",
+              "3.2.1 Understand the main idea of very simple phrases and sentences",
+              "3.2.2 Understand specific information and details of very simple phrases and sentences",
+              "3.2.3 i) Use visuals on the page to help understand a word or phrase ii) Identify and remember high frequency sound and letter patterns",
+              "3.2.4 Use with support a simple picture dictionary to find, list and categorise words from Year 1 topics and themes",
+              "3.3.1 Read and enjoy simple print and digital games at word level"
+            ]
+          },
+          "Writing": {
+            content: ["4.1 Form letters and words in neat legible print using cursive writing", "4.2 Communicate basic information intelligibly for a range of purposes in print and digital media", "4.3 Communicate with appropriate language form and style for a range of purposes in print and digital media"],
+            learning: [
+              "4.1.1 Demonstrate fine motor control of hands and fingers by using pen or pencil correctly",
+              "4.1.2 Form upper and lower case letters, write letters and words in a straight line, copy letters and high frequency words correctly",
+              "4.2.1 Give very basic personal information using fixed phrases",
+              "4.2.2 Greet, say goodbye, and express thanks using suitable fixed phrases",
+              "4.2.3 Express basic likes and dislikes",
+              "4.2.4 Name or describe objects using suitable words from word sets",
+              "4.2.5 Connect words and proper names using 'and'",
+              "4.3.1 Use capital letters appropriately in personal and place names",
+              "4.3.2 Spell familiar high frequency words accurately",
+              "4.3.3 Plan, and write words and phrases"
+            ]
+          },
+          "Language Arts": {
+            content: ["5.1 Enjoy and appreciate rhymes, poems and songs", "5.2 Express personal responses to literary texts", "5.3 Express an imaginative response to literary texts"],
+            learning: [
+              "5.1.1 Demonstrate appreciation through non-verbal responses to simple chants and raps, rhymes, action songs",
+              "5.1.2 Say the words in simple texts, and sing simple songs with intelligible pronunciation, rhythm and intonation",
+              "5.2.1 Name people, things or places of interest in illustrations accompanying texts",
+              "5.3.1 Respond imaginatively and intelligibly through creating simple art and craft products"
+            ]
+          }
+        }
+      },
+      "Year 2": {
+        topics: [
+          { id: "y2-u5", title: "Unit 5: Free time", theme: "World of Self, Family and Friends", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.2 Understand with support specific information and details of simple sentences" },
+          { id: "y2-u6", title: "Unit 6: The old house", theme: "World of Stories", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.5 Describe objects using suitable words and phrases" },
+          { id: "y2-u7", title: "Unit 7: Get dressed", theme: "World of Self, Family and Friends", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.2 Understand specific information and details of simple sentences" },
+          { id: "y2-u8", title: "Unit 8: The robot", theme: "World of Stories", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.2 Communicate basic information intelligibly for a range of purposes", learningStandard: "4.2.4 Describe objects using suitable words and phrases" },
+          { id: "y2-u9", title: "Unit 9: At the beach", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.1 Understand with support the main idea of simple sentences" }
+        ],
+        standardsBySkill: {
+          "Listening": {
+            content: ["1.1 Recognise and reproduce target language sounds", "1.2 Understand meaning in a variety of familiar contexts", "1.3 Use appropriate listening strategies in a variety of contexts"],
+            learning: [
+              "1.1.1 Recognise and reproduce with support a range of high frequency target language phonemes",
+              "1.2.1 Understand with support the main idea of simple sentences",
+              "1.2.2 Understand with support specific information and details of simple sentences",
+              "1.2.3 Understand with support very short simple narratives",
+              "1.2.4 Understand an increased range of short basic supported classroom instructions",
+              "1.2.5 Understand an increased range of short supported questions",
+              "1.3.1 Understand the message the teacher or classmate is communicating by using visual clues when they are speaking"
+            ]
+          },
+          "Speaking": {
+            content: ["2.1 Communicate simple information intelligibly", "2.2 Use appropriate communication strategies", "2.3 Communicate appropriately to a small or large group"],
+            learning: [
+              "2.1.1 Give simple personal information using basic statements",
+              "2.1.2 Find out about personal information by asking basic questions",
+              "2.1.3 Give a short sequence of basic instructions",
+              "2.1.4 Ask about and express ability",
+              "2.1.5 Describe objects using suitable words and phrases",
+              "2.2.1 Keep interaction going in short exchanges by using suitable non-verbal responses",
+              "2.2.2 Ask for attention or help from a teacher or classmate by using suitable statements and questions",
+              "2.3.1 Introduce self and others to an audience using fixed phrases"
+            ]
+          },
+          "Reading": {
+            content: ["3.1 Recognise words in linear and non-linear texts by using knowledge of sounds of letters", "3.2 Understand a variety of linear and non-linear print and digital texts by using appropriate reading strategies", "3.3 Read independently for information and enjoyment"],
+            learning: [
+              "3.1.1 Identify, recognise and name the letters of the alphabet",
+              "3.1.2 Recognise and sound out with some support beginning, medial and final sounds in a word",
+              "3.1.3 Blend phonemes (CVC, CCVC, CVCV, CCV)",
+              "3.1.4 Segment phonemes (CVC, CCVC, CVCV, CCV)",
+              "3.2.1 Understand the main idea of simple sentences",
+              "3.2.2 Understand specific information and details of simple sentences",
+              "3.2.3 i) Reread a word, phrase or sentence to understand meaning ii) Ignore unknown words in order to understand phrase or sentence",
+              "3.2.4 Use a picture dictionary to find, list and categorise words from Year 2 topics and themes",
+              "3.3.1 Read and enjoy simple print and digital games at sentence level"
+            ]
+          },
+          "Writing": {
+            content: ["4.1 Form letters and words in neat legible print using cursive writing", "4.2 Communicate basic information intelligibly for a range of purposes in print and digital media", "4.3 Communicate with appropriate language form and style for a range of purposes in print and digital media"],
+            learning: [
+              "4.2.1 Ask for and give basic personal information using basic questions and statements",
+              "4.2.2 Express simple ability",
+              "4.2.3 Write short familiar instructions",
+              "4.2.4 Describe objects using suitable words and phrases",
+              "4.2.5 Connect words and phrases using basic coordinating conjunctions",
+              "4.3.1 Use capital letters and full stops appropriately in guided writing at sentence level",
+              "4.3.2 Spell a narrow range of familiar high frequency words accurately in guided writing",
+              "4.3.3 Plan, draft and write simple sentences"
+            ]
+          },
+          "Language Arts": {
+            content: ["5.1 Enjoy and appreciate rhymes, poems and songs", "5.2 Express personal responses to literary texts", "5.3 Express an imaginative response to literary texts"],
+            learning: [
+              "5.1.1 Demonstrate appreciation through non-verbal responses to simple chants, raps, rhymes, action songs, and simple songs",
+              "5.1.2 Say the words in simple texts, and sing simple songs with intelligible pronunciation, rhythm and intonation",
+              "5.2.1 Name people, things, actions, or places of interest in texts",
+              "5.3.1 Respond imaginatively and intelligibly through creating simple short chants or raps"
+            ]
+          }
+        }
+      },
+      "Year 3": {
+        topics: [
+          { id: "y3-m1", title: "Module 1: Welcome!", theme: "World of Self, Family and Friends", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.2 Understand with support specific information and details of short simple texts" },
+          { id: "y3-m2", title: "Module 2: Every Day", theme: "World of Self, Family and Friends", focusSkills: "Main: Speaking | Complementary: Writing", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.2 Find out about and describe basic everyday routines" },
+          { id: "y3-m3", title: "Module 3: Right Now", theme: "World of Knowledge", focusSkills: "Main: Reading | Complementary: Speaking", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.1 Understand the main idea of short simple texts" },
+          { id: "y3-m4", title: "Module 4: Year in, Year out", theme: "World of Knowledge", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.2 Communicate basic information intelligibly for a range of purposes", learningStandard: "4.2.4 Describe people and objects using suitable words and phrases" },
+          { id: "y3-m5", title: "Module 5: My New House", theme: "World of Stories", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.2 Understand specific information and details of short simple texts" },
+          { id: "y3-m6", title: "Module 6: Food, Glorious Food", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.5 Understand a wide range of short supported questions" },
+          { id: "y3-m7", title: "Module 7: Out and About", theme: "World of Knowledge", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.3 Give a short sequence of basic directions" },
+          { id: "y3-m8", title: "Module 8: Where Were You Yesterday?", theme: "World of Self, Family and Friends", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.2 Understand specific information and details of short simple texts" },
+          { id: "y3-m9", title: "Module 9: On Holiday", theme: "World of Stories", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.2 Understand with support specific information and details of short simple texts" },
+          { id: "y3-m10", title: "Module 10: The World Around Us", theme: "World of Knowledge", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.1 Understand the main idea of short simple texts" }
+        ],
+        standardsBySkill: {
+          "Listening": {
+            content: ["1.1 Recognise and reproduce target language sounds", "1.2 Understand meaning in a variety of familiar contexts", "1.3 Use appropriate listening strategies in a variety of contexts"],
+            learning: [
+              "1.1.1 Recognise and reproduce with support a range of target language phonemes",
+              "1.2.1 Understand with support the main idea of short simple texts",
+              "1.2.2 Understand with support specific information and details of short simple texts",
+              "1.2.3 Understand with support short simple narratives",
+              "1.2.4 Understand a wide range of short basic supported classroom instructions",
+              "1.2.5 Understand a wide range of short supported questions",
+              "1.3.1 Guess the meaning of unfamiliar words by using visual clues when a teacher or classmate is speaking"
+            ]
+          },
+          "Speaking": {
+            content: ["2.1 Communicate simple information intelligibly", "2.2 Use appropriate communication strategies", "2.3 Communicate appropriately to a small or large group"],
+            learning: [
+              "2.1.1 Ask about and express basic opinions",
+              "2.1.2 Find out about and describe basic everyday routines",
+              "2.1.3 Give a short sequence of basic directions",
+              "2.1.4 Ask about, make and respond to simple predictions",
+              "2.1.5 Describe people and objects using suitable words and phrases",
+              "2.2.1 Keep interaction going in short exchanges by repeating key words from the other speaker",
+              "2.2.2 Ask for attention or help from a teacher or classmate by using suitable questions",
+              "2.3.1 Narrate very short basic stories and events"
+            ]
+          },
+          "Reading": {
+            content: ["3.2 Understand a variety of linear and non-linear print and digital texts by using appropriate reading strategies", "3.3 Read independently for information and enjoyment"],
+            learning: [
+              "3.2.1 Understand the main idea of short simple texts",
+              "3.2.2 Understand specific information and details of short simple texts",
+              "3.2.3 Guess the meaning of unfamiliar words from clues provided by visuals and the topic",
+              "3.2.4 Recognise and use with support key features of a simple monolingual dictionary",
+              "3.3.1 Read and enjoy A1 fiction or non-fiction print and digital texts of interest"
+            ]
+          },
+          "Writing": {
+            content: ["4.1 Form letters and words in neat legible print using cursive writing", "4.2 Communicate basic information intelligibly for a range of purposes in print and digital media", "4.3 Communicate with appropriate language form and style for a range of purposes in print and digital media"],
+            learning: [
+              "4.1.2 Begin to use cursive handwriting in a limited range of written work",
+              "4.2.1 Express simple opinions",
+              "4.2.2 Make and give reasons for simple predictions",
+              "4.2.3 Give simple directions",
+              "4.2.4 Describe people and objects using suitable words and phrases",
+              "4.2.5 Connect sentences using basic coordinating conjunctions",
+              "4.3.1 Use capital letters, full stops and question marks appropriately in guided writing at sentence level",
+              "4.3.2 Spell an increased range of familiar high frequency words accurately in guided writing",
+              "4.3.3 Plan, draft and write an increased range of simple sentences"
+            ]
+          },
+          "Language Arts": {
+            content: ["5.1 Enjoy and appreciate rhymes, poems and songs", "5.2 Express personal responses to literary texts", "5.3 Express an imaginative response to literary texts"],
+            learning: [
+              "5.1.1 Demonstrate appreciation through non-verbal responses to chants, raps, rhymes, action songs, poems",
+              "5.1.2 Say the words in simple texts, and sing simple songs with intelligible pronunciation, rhythm and intonation",
+              "5.2.1 Ask and answer simple questions about characters, actions and events of interest in a text",
+              "5.3.1 Respond imaginatively and intelligibly through creating simple action songs on familiar topics"
+            ]
+          }
+        }
+      },
+      "Year 4": {
+        topics: [
+          { id: "y4-m1", title: "Module 1: Where are you from?", theme: "World of Self, Family and Friends", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.2 Understand with support specific information and details of longer simple texts" },
+          { id: "y4-m2", title: "Module 2: My week", theme: "World of Self, Family and Friends", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.5 Describe people and objects using suitable statements" },
+          { id: "y4-m3", title: "Module 3: In the past", theme: "World of Stories", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear digital texts", learningStandard: "3.2.2 Understand specific information and details of simple texts" },
+          { id: "y4-m4", title: "Module 4: Celebrations", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.3 Understand with support longer simple narratives" },
+          { id: "y4-m5", title: "Module 5: Eating right", theme: "World of Knowledge", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of texts", learningStandard: "3.2.1 Understand the main idea of simple texts of one or two paragraphs" },
+          { id: "y4-m6", title: "Module 6: Getting around", theme: "World of Knowledge", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.2 Find out about and describe experiences in the past" },
+          { id: "y4-m7", title: "Module 7: Helping out", theme: "World of Self, Family and Friends", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.2 Communicate basic information intelligibly for a range of purposes", learningStandard: "4.2.4 Describe people, places and objects using suitable statements" },
+          { id: "y4-m8", title: "Module 8: Amazing animals", theme: "World of Knowledge", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of texts", learningStandard: "3.2.2 Understand specific information and details of two paragraphs or more" },
+          { id: "y4-m9", title: "Module 9: Get active!", theme: "World of Self, Family and Friends", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.5 Understand longer supported questions" },
+          { id: "y4-m10", title: "Module 10: Unity in diversity", theme: "World of Self, Family and Friends", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear digital texts", learningStandard: "3.2.1 Understand the main idea of simple texts of one or two paragraphs" }
+        ],
+        standardsBySkill: {
+          "Listening": {
+            content: ["1.2 Understand meaning in a variety of familiar contexts", "1.3 Use appropriate listening strategies in a variety of contexts"],
+            learning: [
+              "1.2.1 Understand with support the main idea of longer simple texts",
+              "1.2.2 Understand with support specific information and details of longer simple texts",
+              "1.2.3 Understand with support longer simple narratives",
+              "1.2.4 Understand longer supported classroom instructions",
+              "1.2.5 Understand longer supported questions"
+            ]
+          },
+          "Speaking": {
+            content: ["2.1 Communicate simple information intelligibly", "2.2 Use appropriate communication strategies", "2.3 Communicate appropriately to a small or large group"],
+            learning: [
+              "2.1.1 Give detailed information about themselves",
+              "2.1.2 Find out about and describe experiences in the past",
+              "2.1.3 Give a short sequence of basic instructions",
+              "2.1.4 Ask about and describe directions",
+              "2.1.5 Describe people and objects using suitable statements",
+              "2.2.1 Keep interaction going in short exchanges",
+              "2.2.2 Check understanding in short exchanges",
+              "2.3.1 Narrate short basic stories and events"
+            ]
+          },
+          "Reading": {
+            content: ["3.2 Understand a variety of linear and non-linear digital and print texts by using appropriate reading strategies", "3.3 Read independently for enjoyment and information"],
+            learning: [
+              "3.2.1 Understand the main idea of simple texts of one or two paragraphs",
+              "3.2.2 Understand specific information and details of two paragraphs or more",
+              "3.2.3 Guess the meaning of unfamiliar words from clues provided by visuals and the topic",
+              "3.2.4 Recognise and use with support key features of a simple text",
+              "3.3.1 Read and enjoy A1/A2 fiction/non-fiction print and digital texts of interest"
+            ]
+          },
+          "Writing": {
+            content: ["4.2 Communicate basic information intelligibly for a range of purposes in print and digital media", "4.3 Communicate with appropriate language form and style for a range of purposes in print and digital media"],
+            learning: [
+              "4.2.1 Explain and give reasons for simple opinions",
+              "4.2.2 Make and respond to simple requests",
+              "4.2.3 Describe basic everyday routines",
+              "4.2.4 Describe people, places and objects using suitable statements",
+              "4.3.1 Use capital letters, full stops, commas in lists and question marks appropriately in independent writing",
+              "4.3.2 Spell most high frequency words accurately in guided writing",
+              "4.3.3 Produce a plan or draft of one or two paragraphs for a familiar topic"
+            ]
+          },
+          "Language Arts": {
+            content: ["5.1 Enjoy and appreciate rhyme, poem and song", "5.2 Express personal responses to literary texts", "5.3 Express imaginative responses to literary texts"],
+            learning: [
+              "5.1.1 Explain and give reasons for simple opinions about characters or events",
+              "5.1.2 Identify, understand and enjoy simple rhymes in songs and poems",
+              "5.2.1 Express responses to literary texts through creative writing",
+              "5.3.1 Respond imaginatively and intelligibly through creating simple picture stories or role-play"
+            ]
+          }
+        }
+      },
+      "Year 5": {
+        topics: [
+          { id: "y5-starter", title: "Starter Unit: Free time", theme: "World of Self, Family and Friends", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.1 Give detailed information about themselves" },
+          { id: "y5-u1", title: "Unit 1: Towns and cities", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.2 Understand with support specific information and details of longer simple texts" },
+          { id: "y5-u2", title: "Unit 2: Days", theme: "World of Self, Family and Friends", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.1 Understand the main idea of simple texts of two paragraphs or more" },
+          { id: "y5-u3", title: "Unit 3: Wild life", theme: "World of Knowledge", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of texts", learningStandard: "3.2.2 Understand specific information and details of two paragraphs or more" },
+          { id: "y5-u4", title: "Unit 4: Learning world", theme: "World of Self, Family and Friends", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.2 Communicate basic information intelligibly", learningStandard: "4.2.4 Describe people, places and objects using suitable statements" },
+          { id: "y5-u5", title: "Unit 5: Food and health", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.3 Use appropriate listening strategies", learningStandard: "1.3.1 Guess the meaning of unfamiliar words from clues provided by other known words" },
+          { id: "y5-u6", title: "Unit 6: Sport", theme: "World of Knowledge", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.3 Ask for, give and respond to simple advice" },
+          { id: "y5-u7", title: "Unit 7: Growing up", theme: "World of Stories", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of texts", learningStandard: "3.2.3 Guess the meaning of unfamiliar words from clues provided by title, topic and other words" },
+          { id: "y5-u8", title: "Unit 8: Going away", theme: "World of Knowledge", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.3 Communicate with appropriate language form and style", learningStandard: "4.3.1 Use capital letters, full stops, commas in lists and question marks appropriately" }
+        ],
+        standardsBySkill: {
+          "Listening": {
+            content: ["1.1 Recognise and reproduce target language sounds", "1.2 Understand meaning in a variety of familiar contexts", "1.3 Use appropriate listening strategies in a variety of contexts"],
+            learning: [
+              "1.1.1 Recognise and reproduce with little or no support a wide range of target language phonemes",
+              "1.2.1 Understand with support the main idea of longer simple texts on a range of familiar topics",
+              "1.2.2 Understand with support specific information and details of longer simple texts on a range of familiar topics",
+              "1.2.3 Understand with support longer simple narratives on a range of familiar topics",
+              "1.2.4 Understand a sequence of supported classroom instructions",
+              "1.2.5 Understand a sequence of supported questions",
+              "1.3.1 Guess the meaning of unfamiliar words from clues provided by other known words"
+            ]
+          },
+          "Speaking": {
+            content: ["2.1 Communicate simple information intelligibly", "2.2 Use appropriate communication strategies", "2.3 Communicate appropriately to a small or large group"],
+            learning: [
+              "2.1.1 Give detailed information about themselves",
+              "2.1.2 Find out about and describe experiences up to now",
+              "2.1.3 Ask for, give and respond to simple advice",
+              "2.1.4 Ask about and describe future plans",
+              "2.1.5 Describe people, places and objects using suitable statements",
+              "2.2.1 Keep interaction going in short exchanges by asking suitable questions",
+              "2.2.2 Agree a set of basic steps needed to complete short classroom tasks",
+              "2.3.1 Narrate short basic stories and events"
+            ]
+          },
+          "Reading": {
+            content: ["3.2 Understand a variety of linear and non-linear print and digital texts by using appropriate reading strategies", "3.3 Read independently for information and enjoyment"],
+            learning: [
+              "3.2.1 Understand the main idea of simple texts of two paragraphs or more",
+              "3.2.2 Understand specific information and details of two paragraphs or more",
+              "3.2.3 Guess the meaning of unfamiliar words from clues provided by title, topic and other known words",
+              "3.2.4 Use with support familiar print and digital resources to check meaning",
+              "3.3.1 Read and enjoy A2 fiction/non-fiction print and digital texts of interest"
+            ]
+          },
+          "Writing": {
+            content: ["4.2 Communicate basic information intelligibly for a range of purposes in print and digital media", "4.3 Communicate with appropriate language form and style for a range of purposes in print and digital media"],
+            learning: [
+              "4.2.1 Give detailed information about themselves",
+              "4.2.2 Ask for, give and respond to simple advice",
+              "4.2.3 Narrate factual events and experiences of interest",
+              "4.2.4 Describe people, places and objects using suitable statements",
+              "4.2.5 Connect sentences into one or two coherent paragraphs using basic coordinating conjunctions and reference pronouns",
+              "4.3.1 Use capital letters, full stops, commas in lists and question marks appropriately in independent writing at discourse level",
+              "4.3.2 Spell a range of high frequency words accurately in independent writing",
+              "4.3.3 Produce a plan or draft of one or two paragraphs for a familiar topic and modify this appropriately in response to feedback"
+            ]
+          },
+          "Language Arts": {
+            content: ["5.2 Express personal responses to literary texts", "5.3 Express an imaginative response to literary texts"],
+            learning: [
+              "5.2.1 Explain in simple language why they like or dislike an event, description or character in a text",
+              "5.3.1 Respond imaginatively and intelligibly through creating simple role-plays and simple poems"
+            ]
+          }
+        }
+      },
+      "Year 6": {
+        topics: [
+          { id: "y6-u1", title: "Unit 1: It's an emergency!", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.1 Understand with little or no support the main idea of longer simple texts" },
+          { id: "y6-u2", title: "Unit 2: Life in the past", theme: "World of Stories", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.1 Give detailed information about themselves and others" },
+          { id: "y6-u3", title: "Unit 3: Adventure time", theme: "World of Stories", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of linear and non-linear print and digital texts", learningStandard: "3.2.1 Understand the main idea of simple longer texts" },
+          { id: "y6-u4", title: "Unit 4: Cool jobs", theme: "World of Knowledge", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.2 Communicate basic information intelligibly for a range of purposes", learningStandard: "4.2.1 Give detailed information about themselves and others" },
+          { id: "y6-u5", title: "Unit 5: Getting around", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.2 Understand with little or no support specific information and details" },
+          { id: "y6-u6", title: "Unit 6: How about a sport?", theme: "World of Self, Family and Friends", focusSkills: "Main: Speaking | Complementary: Listening", contentStandard: "2.1 Communicate simple information intelligibly", learningStandard: "2.1.2 Ask about and express rules and obligations" },
+          { id: "y6-u7", title: "Unit 7: Extraordinary animals", theme: "World of Knowledge", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of texts", learningStandard: "3.2.2 Understand specific information and details of simple longer texts" },
+          { id: "y6-u8", title: "Unit 8: The future", theme: "World of Knowledge", focusSkills: "Main: Writing | Complementary: Reading", contentStandard: "4.2 Communicate basic information intelligibly", learningStandard: "4.2.3 Narrate factual and imagined events and experiences" },
+          { id: "y6-u9", title: "Unit 9: Space exploration", theme: "World of Knowledge", focusSkills: "Main: Listening | Complementary: Speaking", contentStandard: "1.2 Understand meaning in a variety of familiar contexts", learningStandard: "1.2.3 Understand with little or no support longer simple narratives" },
+          { id: "y6-u10", title: "Unit 10: It's a mystery", theme: "World of Stories", focusSkills: "Main: Reading | Complementary: Writing", contentStandard: "3.2 Understand a variety of texts", learningStandard: "3.2.3 Guess the meaning of unfamiliar words from clues provided by context" }
+        ],
+        standardsBySkill: {
+          "Listening": {
+            content: ["1.1 Recognise and reproduce target language sounds", "1.2 Understand meaning in a variety of familiar contexts", "1.3 Use appropriate listening strategies in a variety of contexts"],
+            learning: [
+              "1.1.1 Recognise and reproduce independently a wide range of target language phonemes",
+              "1.2.1 Understand with little or no support the main idea of longer simple texts on a range of familiar topics",
+              "1.2.2 Understand with little or no support specific information and details of longer simple texts on a range of familiar topics",
+              "1.2.3 Understand with little or no support longer simple narratives on a range of familiar topics",
+              "1.2.4 Understand longer sequences of supported classroom instructions",
+              "1.2.5 Understand more complex supported questions",
+              "1.3.1 Guess the meaning of unfamiliar words from clues provided by other known words and by context on familiar topics"
+            ]
+          },
+          "Speaking": {
+            content: ["2.1 Communicate simple information intelligibly", "2.2 Use appropriate communication strategies", "2.3 Communicate appropriately to a small or large group"],
+            learning: [
+              "2.1.1 Give detailed information about themselves and others",
+              "2.1.2 Ask about and express rules and obligations",
+              "2.1.3 Explain and give reasons for simple advice",
+              "2.1.4 Ask about and describe future plans or events",
+              "2.1.5 Ask about and describe personality",
+              "2.2.1 Keep interaction going in short exchanges by checking understanding of what a speaker is saying",
+              "2.2.2 Agree a set of basic steps needed to complete extended classroom tasks",
+              "2.3.1 Narrate short basic stories, events and experiences"
+            ]
+          },
+          "Reading": {
+            content: ["3.2 Understand a variety of linear and non-linear print and digital texts by using appropriate reading strategies", "3.3 Read independently for information and enjoyment"],
+            learning: [
+              "3.2.1 Understand the main idea of simple longer texts",
+              "3.2.2 Understand specific information and details of simple longer texts",
+              "3.2.3 Guess the meaning of unfamiliar words from clues provided by other known words and by context",
+              "3.2.4 Use with some support familiar print and digital resources to check meaning",
+              "3.3.1 Read and enjoy A2 fiction/non-fiction print and digital texts of interest"
+            ]
+          },
+          "Writing": {
+            content: ["4.2 Communicate basic information intelligibly for a range of purposes in print and digital media", "4.3 Communicate with appropriate language form and style for a range of purposes in print and digital media"],
+            learning: [
+              "4.2.1 Give detailed information about themselves and others",
+              "4.2.2 Describe future plans or events",
+              "4.2.3 Narrate factual and imagined events and experiences",
+              "4.2.4 Describe personality",
+              "4.2.5 Connect sentences into two coherent paragraphs or more using basic coordinating conjunctions and reference pronouns",
+              "4.3.1 Use capital letters, full stops, commas in lists, question marks and speech marks appropriately at discourse level",
+              "4.3.2 Spell most high frequency words accurately in independent writing",
+              "4.3.3 Produce a plan or draft of two paragraphs or more for a familiar topic and modify this appropriately in response to feedback"
+            ]
+          },
+          "Language Arts": {
+            content: ["5.2 Express personal responses to literary texts", "5.3 Express an imaginative response to literary texts"],
+            learning: [
+              "5.2.1 Describe in simple language a character's actions or feelings and explain the reasons for them",
+              "5.3.1 Respond imaginatively and intelligibly through creating simple stories and simple poems"
+            ]
+          }
+        }
+      }
+    };
+
+    const DEFAULT_RPH = {
+      subject: "English Language",
+      date: "18 July 2023",
+      time: "10.30 - 11.30 am",
+      year: "Year 4 Bestari",
+      pupilsPresent: "35",
+      pupilsTotal: "38",
+      proficiencyLevel: "Intermediate",
+      theme: "World of Self, Family and Friends",
+      topic: "Unity in Diversity (Unit 10)",
+      focusSkillsMain: "Reading",
+      focusSkillsComp: "Writing",
+      priorKnowledge: "Pupils have learnt about festivals in Malaysia in previous lessons.",
+      contentStandardMain: "3.2 Understand a variety of linear and non-linear print and digital texts by using appropriate reading strategies",
+      contentStandardComp: "4.2 Communicate basic information intelligibly for a range of purposes in print and digital media",
+      learningStandardMain: "3.2.1 Understand the main idea of simple texts of one or two paragraphs",
+      learningStandardComp: "4.2.1 Explain and give reasons for simple opinions",
+      lo1: "identify the main ideas of the reading text correctly.",
+      lo2: "match the descriptions to the pictures correctly based on the reading passage.",
+      lo3: "write a short paragraph of their opinions based on the given questions.",
+      languageContent: "Vocabulary: multiracial, marinate, festival, costume, peacefully, harmony.\nSentence patterns: 'What is your opinion about...?', 'We should respect... because...'.",
+      assessment: "Formative: 1. Select main ideas from reading text (Individual worksheet).\n2. Write short paragraph (Group work on Mahjong paper).",
+      hots: "Reasoning skills - pupils express opinions and ideas based on context.",
+      multipleIntelligences: "1. Interpersonal (Interaction with teacher and peers)\n2. Kinaesthetic (Moving in front of class to match cards)",
+      moralValues: "Be respectful of other cultures, races, and religions\nBe responsible",
+      emk: "Pendidikan Moral Tahun 4 (Topik Perpaduan)",
+      softSkills: "Communication skills, Teamwork and Collaboration",
+      currentPedagogy: "Collaborative Learning, Inquiry-Based Learning",
+      
+      setInductionTime: "5 minutes",
+      setInductionContent: "\"What am I wearing?\" Teacher wears Punjabi suit to the class and dances with the pupils.",
+      setInductionActivity: "1. Teacher shows the Punjabi suit in front of the class.\n2. Teacher plays \"Chammak Challo\" song and dances with the pupils.\n3. Teacher asks pupils questions regarding traditional costumes, song and dance.\n4. Pupils give active responses.\n5. Teacher introduces the lesson topic.",
+      setInductionRemarks: "Teaching aids: Punjabi suit, song audio, speaker\nMoral values: Appreciation\nCCTS: Recognition",
+
+      presentationTime: "15 mins",
+      presentationContent: "Reading text entitled \"Colourful Malaysia\" and vocabulary word cards.",
+      presentationActivity: "1. Teacher instructs pupils to read \"Colourful Malaysia\" silently.\n2. Teacher highlights six target vocabulary words on the whiteboard.\n3. Teacher explains meanings with visual flashcards and real-world examples.\n4. Teacher draws a mind map to pick out main ideas.\n5. Selected pupils fill in details on the whiteboard.\n6. Pupils complete the mind mapping worksheet individually.",
+      presentationRemarks: "Assessment of learning objective 1\nTeaching aids: Reading text, word cards, pictures\nMoral values: Respect",
+
+      practiceTime: "15 mins",
+      practiceContent: "\"Match it!\" Matching descriptive sentence strips to cultural pictures.",
+      practiceActivity: "1. Teacher pastes pictures of various ethnic groups on the board.\n2. Teacher displays sentence strips describing costumes, foods, and celebrations.\n3. Pupils match descriptions to corresponding pictures.\n4. Teacher provides immediate guidance and feedback.",
+      practiceRemarks: "Assessment of learning objective 2\nTeaching aids: Pictures, sentence strips\nMoral values: Cooperation",
+
+      productionTime: "20 mins",
+      productionContent: "\"Think and respond\" Group opinion writing task on Mahjong paper.",
+      productionActivity: "1. Teacher explains group writing task and presents guided sample paragraph.\n2. Teacher divides class into small groups with guided discussion questions.\n3. Pupils write short opinion paragraphs on Mahjong paper.\n4. Each group presents their work to the class.\n5. Teacher gives constructive feedback.",
+      productionRemarks: "Assessment of learning objective 3\nTeaching aids: Mahjong paper, marker pens\nMoral values: Responsibility, Unity\nCCTS: Expressing opinions",
+
+      closureTime: "5 mins",
+      closureContent: "Lesson recap and moral reflection.",
+      closureActivity: "1. Teacher asks questions to summarize today's lesson.\n2. Pupils recall target vocabulary learned.\n3. Teacher sums up key takeaways and emphasizes unity and mutual respect.",
+      closureRemarks: "Moral values: Love for country, Mutual respect\nCCTS: Summarizing"
+    };
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('generator');
+      const [rphData, setRphData] = useState(DEFAULT_RPH);
+      
+      // Gemini API Key saved locally
+      const [apiKey, setApiKey] = useState(() => localStorage.getItem('gemini_api_key') || '');
+
+      // Multi-modal AI Assistant States
+      const [aiPrompt, setAiPrompt] = useState('');
+      const [isAiLoading, setIsAiLoading] = useState(false);
+      const [toastMessage, setToastMessage] = useState(null);
+      const [inputMode, setInputMode] = useState('text');
+      const [uploadedPhotos, setUploadedPhotos] = useState([]);
+      const [uploadedFiles, setUploadedFiles] = useState([]);
+      
+      // Objective Refiner State
+      const [customObjectiveDraft, setCustomObjectiveDraft] = useState('');
+      const [targetObjectiveSlot, setTargetObjectiveSlot] = useState('lo1');
+      const [isRefiningObjective, setIsRefiningObjective] = useState(false);
+      const [refiningFieldKey, setRefiningFieldKey] = useState(null);
+
+      // Picker Modal
+      const [pickerModal, setPickerModal] = useState({ isOpen: false, field: null, title: '', options: [] });
+
+      const showToast = (msg) => {
+        setToastMessage(msg);
+        setTimeout(() => setToastMessage(null), 3500);
+      };
+
+      const getCurrentYearKey = () => {
+        const text = (rphData.year || "").toLowerCase();
+        if (text.includes("year 1") || text.includes("1 ")) return "Year 1";
+        if (text.includes("year 2") || text.includes("2 ")) return "Year 2";
+        if (text.includes("year 3") || text.includes("3 ")) return "Year 3";
+        if (text.includes("year 4") || text.includes("4 ")) return "Year 4";
+        if (text.includes("year 5") || text.includes("5 ")) return "Year 5";
+        if (text.includes("year 6") || text.includes("6 ")) return "Year 6";
+        return "Year 4";
+      };
+
+      const handleInputChange = (field, value) => {
+        setRphData(prev => ({ ...prev, [field]: value }));
+      };
+
+      const openPicker = (field, title, options) => {
+        setPickerModal({ isOpen: true, field, title, options: options || [] });
+      };
+
+      const applyPickerSelection = (value) => {
+        if (pickerModal.field) {
+          setRphData(prev => ({ ...prev, [pickerModal.field]: value }));
+        }
+        setPickerModal({ isOpen: false, field: null, title: '', options: [] });
+      };
+
+      const openTopicPicker = () => {
+        const yrKey = getCurrentYearKey();
+        const topics = (SYLLABUS_DB[yrKey] || SYLLABUS_DB["Year 1"]).topics.map(t => `${t.title} (${t.theme})`);
+        openPicker('topic', `Topics & Modules (${yrKey})`, topics);
+      };
+
+      const openContentStandardPicker = (isMain = true) => {
+        const yrKey = getCurrentYearKey();
+        const db = SYLLABUS_DB[yrKey] || SYLLABUS_DB["Year 1"];
+        const skill = isMain ? rphData.focusSkillsMain : rphData.focusSkillsComp;
+        const skillStandards = db.standardsBySkill[skill] || db.standardsBySkill["Reading"] || db.standardsBySkill["Listening"];
+        const field = isMain ? 'contentStandardMain' : 'contentStandardComp';
+        openPicker(field, `Content Standards (${yrKey} - ${skill})`, skillStandards.content);
+      };
+
+      const openLearningStandardPicker = (isMain = true) => {
+        const yrKey = getCurrentYearKey();
+        const db = SYLLABUS_DB[yrKey] || SYLLABUS_DB["Year 1"];
+        const skill = isMain ? rphData.focusSkillsMain : rphData.focusSkillsComp;
+        const skillStandards = db.standardsBySkill[skill] || db.standardsBySkill["Reading"] || db.standardsBySkill["Listening"];
+        const field = isMain ? 'learningStandardMain' : 'learningStandardComp';
+        openPicker(field, `Learning Standards by Skill (${yrKey} - ${skill})`, skillStandards.learning);
+      };
+
+      const handlePhotoUpload = (e) => {
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+
+        files.forEach(file => {
+          if (!file.type.startsWith('image/')) return;
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            setUploadedPhotos(prev => [...prev, {
+              name: file.name,
+              dataUrl: event.target.result,
+              base64: event.target.result.split(',')[1],
+              mimeType: file.type
+            }]);
+          };
+          reader.readAsDataURL(file);
+        });
+        showToast(`Added ${files.length} BBM image(s)`);
+      };
+
+      const handleFileUpload = (e) => {
+        const files = Array.from(e.target.files);
+        if (!files.length) return;
+
+        files.forEach(file => {
+          const reader = new FileReader();
+          if (file.type === 'application/pdf') {
+            reader.onload = (event) => {
+              setUploadedFiles(prev => [...prev, {
+                name: file.name,
+                mimeType: 'application/pdf',
+                base64: event.target.result.split(',')[1]
+              }]);
+            };
+            reader.readAsDataURL(file);
+          } else {
+            reader.onload = (event) => {
+              setUploadedFiles(prev => [...prev, {
+                name: file.name,
+                text: event.target.result
+              }]);
+            };
+            reader.readAsText(file);
+          }
+        });
+        showToast(`Added ${files.length} document(s)`);
+      };
+
+      const handleRefineObjective = async () => {
+        if (!customObjectiveDraft.trim()) return;
+        if (!apiKey.trim()) {
+          showToast("Please enter your Gemini API key in the AI Assistant tab.");
+          return;
+        }
+
+        setIsRefiningObjective(true);
+
+        try {
+          const yrKey = getCurrentYearKey();
+          const prompt = `You are a Malaysian primary school English curriculum expert (KSSR Semakan CEFR-aligned).
+Target Class Level: ${yrKey}
+Teacher's Draft Objective: "${customObjectiveDraft}"
+
+Rewrite this into ONE single SMART learning objective sentence that:
+1. Begins directly with a lowercase action verb (e.g. "identify...", "describe...", "match...", "write a short paragraph...").
+2. Is strictly age-appropriate for ${yrKey} pupils.
+3. Is concise, specific, and measurable.
+4. Output ONLY the polished objective sentence without quotes, bullets, or extra text.`;
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`;
+          const payload = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+          };
+
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          const polishedText = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+          if (polishedText) {
+            setRphData(prev => ({ ...prev, [targetObjectiveSlot]: polishedText.replace(/^[\d\.\-\s]+/, '') }));
+            showToast(`Updated ${targetObjectiveSlot.toUpperCase()} with polished SMART objective!`);
+            setCustomObjectiveDraft('');
+          } else if (result.error) {
+            throw new Error(result.error.message);
+          }
+        } catch (err) {
+          console.error(err);
+          showToast(`Error: ${err.message || "Failed to refine. Check your API key."}`);
+        } finally {
+          setIsRefiningObjective(false);
+        }
+      };
+
+      const handleRefineField = async (fieldKey, fieldLabel) => {
+        const currentValue = rphData[fieldKey];
+        if (!currentValue || !currentValue.trim()) {
+          showToast(`Please write some notes in ${fieldLabel} first.`);
+          return;
+        }
+        if (!apiKey.trim()) {
+          showToast("Please enter your Gemini API key in the AI Assistant tab.");
+          return;
+        }
+
+        setRefiningFieldKey(fieldKey);
+
+        try {
+          const prompt = `You are an expert Malaysian KSSR primary school English curriculum supervisor.
+Field: "${fieldLabel}"
+Current Teacher's Draft Notes: "${currentValue}"
+Active Class Level: "${rphData.year || 'Year 4'}"
+Topic: "${rphData.topic || 'English'}"
+
+Task: Polish and refine this draft into professional, precise English following Malaysian KSSR Primary Lesson Plan (Lampiran A) pedagogical standards.
+Maintain all specific examples given by the teacher.
+Output ONLY the polished final text. Do NOT include greetings or explanations.`;
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`;
+          const payload = {
+            contents: [{ role: 'user', parts: [{ text: prompt }] }]
+          };
+
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          const polishedText = result.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
+          if (polishedText) {
+            setRphData(prev => ({ ...prev, [fieldKey]: polishedText }));
+            showToast(`Polished ${fieldLabel}!`);
+          } else if (result.error) {
+            throw new Error(result.error.message);
+          }
+        } catch (err) {
+          console.error(err);
+          showToast(`Error: ${err.message || "Refinement failed. Check your API key."}`);
+        } finally {
+          setRefiningFieldKey(null);
+        }
+      };
+
+      const handleAiGenerate = async () => {
+        if (!aiPrompt.trim() && uploadedPhotos.length === 0 && uploadedFiles.length === 0) {
+          showToast("Please enter instructions or upload BBM files/photos.");
+          return;
+        }
+        if (!apiKey.trim()) {
+          showToast("Please enter your Gemini API key below.");
+          return;
+        }
+
+        setIsAiLoading(true);
+
+        try {
+          const currentYear = getCurrentYearKey();
+          const systemPrompt = `You are an expert Malaysian English Language Curriculum Specialist and Master Teacher for KSSR Semakan (Years 1 to 6).
+Generate a complete, highly professional Daily English Language Lesson Plan (RPH - Lampiran A) in strict JSON format.
+
+CRITICAL GUIDELINES:
+1. Learning Objectives (SMART): Must start directly with a lowercase active verb (e.g. "identify...", "match...", "write a short paragraph..."). Keep them concise and age-appropriate for ${currentYear}.
+2. Remarks Column: Under Set Induction, Presentation, Practice, Production, and Closure, write ONLY Teaching Aids, Assessment of LO, Moral Values, and CCTS.
+3. BBM Integration: If photos or documents are provided, analyze them and incorporate them into the lesson steps.
+4. EMK: Format with specific subject topics (e.g. "Pendidikan Moral Tahun 4 (Topik Perpaduan)").`;
+
+          const userText = `Current Editor Context:
+Year/Class: ${rphData.year || currentYear}
+Theme: ${rphData.theme}
+Topic: ${rphData.topic}
+Main Skill: ${rphData.focusSkillsMain}
+Comp Skill: ${rphData.focusSkillsComp}
+Proficiency Level: ${rphData.proficiencyLevel}
+Date: ${rphData.date} | Time: ${rphData.time} | Pupils: ${rphData.pupilsPresent}/${rphData.pupilsTotal}
+
+Teacher's Prompt / BBM Instructions: "${aiPrompt}"
+
+Generate complete JSON with schema:
+{
+  "subject": "English Language",
+  "date": "${rphData.date}",
+  "time": "${rphData.time}",
+  "year": "${rphData.year || currentYear + ' Bestari'}",
+  "pupilsPresent": "${rphData.pupilsPresent}",
+  "pupilsTotal": "${rphData.pupilsTotal}",
+  "proficiencyLevel": "${rphData.proficiencyLevel}",
+  "theme": "...",
+  "topic": "...",
+  "focusSkillsMain": "...",
+  "focusSkillsComp": "...",
+  "priorKnowledge": "...",
+  "contentStandardMain": "...",
+  "contentStandardComp": "...",
+  "learningStandardMain": "...",
+  "learningStandardComp": "...",
+  "lo1": "...",
+  "lo2": "...",
+  "lo3": "...",
+  "languageContent": "...",
+  "assessment": "...",
+  "hots": "...",
+  "multipleIntelligences": "...",
+  "moralValues": "...",
+  "emk": "...",
+  "softSkills": "...",
+  "currentPedagogy": "...",
+  "setInductionTime": "5 minutes",
+  "setInductionContent": "...",
+  "setInductionActivity": "...",
+  "setInductionRemarks": "...",
+  "presentationTime": "15 mins",
+  "presentationContent": "...",
+  "presentationActivity": "...",
+  "presentationRemarks": "...",
+  "practiceTime": "15 mins",
+  "practiceContent": "...",
+  "practiceActivity": "...",
+  "practiceRemarks": "...",
+  "productionTime": "20 mins",
+  "productionContent": "...",
+  "productionActivity": "...",
+  "productionRemarks": "...",
+  "closureTime": "5 mins",
+  "closureContent": "...",
+  "closureActivity": "...",
+  "closureRemarks": "..."
+}`;
+
+          const parts = [{ text: userText }];
+
+          uploadedPhotos.forEach(p => {
+            parts.push({
+              inlineData: {
+                data: p.base64,
+                mimeType: p.mimeType
+              }
+            });
+          });
+
+          uploadedFiles.forEach(f => {
+            if (f.base64) {
+              parts.push({
+                inlineData: {
+                  data: f.base64,
+                  mimeType: f.mimeType
+                }
+              });
+            } else if (f.text) {
+              parts.push({ text: `\n[Reference Document: ${f.name}]\n${f.text}` });
+            }
+          });
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`;
+          const payload = {
+            contents: [{ role: 'user', parts }],
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            generationConfig: { responseMimeType: "application/json" }
+          };
+
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          const result = await response.json();
+          const candidate = result.candidates?.[0];
+          if (candidate && candidate.content?.parts?.[0]?.text) {
+            const parsed = JSON.parse(candidate.content.parts[0].text);
+            setRphData(prev => ({ ...prev, ...parsed }));
+            showToast("RPH successfully generated and aligned with Editor!");
+            setActiveTab('generator');
+          } else {
+            throw new Error(result.error?.message || "Invalid response format");
+          }
+        } catch (err) {
+          console.error(err);
+          showToast(`Error: ${err.message || "Failed to generate RPH. Check API key."}`);
+        } finally {
+          setIsAiLoading(false);
+        }
+      };
+
+      const exportToWord = () => {
+        const content = document.getElementById('print-area').innerHTML;
+        const header = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Daily Lesson Plan</title><style>body{font-family:Arial, sans-serif;font-size:11pt;line-height:1.5;} table{border-collapse:collapse;width:100%;} td, th{border:1px solid #777;padding:6px;font-size:11pt;vertical-align:top;} .bg-slate-50{background-color:#f8fafc;font-weight:bold;} h1{text-align:center;font-size:13pt;font-weight:bold;margin-bottom:12px;}</style></head><body>`;
+        const footer = "</body></html>";
+        const sourceHTML = header + content + footer;
+
+        const blob = new Blob(['\ufeff' + sourceHTML], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `RPH_${rphData.year.replace(/\s+/g, '_')}_${rphData.topic.replace(/[^a-zA-Z0-9]/g, '_')}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Exported RPH as Microsoft Word document!");
+      };
+
+      const copyForGoogleDocs = () => {
+        const element = document.getElementById('print-area');
+        if (!element) return;
+
+        const range = document.createRange();
+        range.selectNode(element);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+
+        try {
+          document.execCommand('copy');
+          window.getSelection().removeAllRanges();
+          showToast("Copied formatted RPH! Open Google Docs and press Ctrl + V.");
+        } catch (err) {
+          console.error(err);
+          showToast("Failed to copy automatically. Please select and copy manually.");
+        }
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {toastMessage && (
+            <div className="fixed bottom-6 right-6 z-50 bg-emerald-700 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center space-x-3 animate-bounce">
+              <span className="font-semibold text-xs">{toastMessage}</span>
+            </div>
+          )}
+
+          {pickerModal.isOpen && (
+            <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+                <div className="flex justify-between items-center border-b border-slate-100 pb-3">
+                  <h3 className="font-bold text-slate-800 text-sm">{pickerModal.title}</h3>
+                  <button 
+                    onClick={() => setPickerModal({ isOpen: false, field: null, title: '', options: [] })}
+                    className="text-slate-400 hover:text-slate-600 font-bold text-lg px-2"
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                  {(pickerModal.options || []).map((opt, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => applyPickerSelection(opt)}
+                      className="w-full text-left px-4 py-3 bg-slate-50 hover:bg-teal-50 hover:text-teal-900 hover:border-teal-300 border border-slate-200 rounded-xl text-xs font-medium transition-all flex items-center justify-between"
+                    >
+                      <span>{opt}</span>
+                      <span className="text-teal-600 font-bold ml-2">✓</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="pt-2 flex justify-end">
+                  <button
+                    onClick={() => setPickerModal({ isOpen: false, field: null, title: '', options: [] })}
+                    className="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold rounded-xl"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <header className="bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-900 text-white shadow-md sticky top-0 z-40">
+            <div className="max-w-7xl mx-auto px-4 py-3.5 flex flex-col md:flex-row justify-between items-center gap-3">
+              <div className="flex items-center space-x-3">
+                <div className="bg-white/10 p-2.5 rounded-xl backdrop-blur-md border border-white/20">
+                  <span className="text-xl">📖</span>
+                </div>
+                <div>
+                  <h1 className="text-lg font-bold tracking-tight">Smart English RPH Studio</h1>
+                  <p className="text-[11px] text-teal-200">KSSR Semakan English Lesson Plan Builder (Years 1 - 6)</p>
+                </div>
+              </div>
+              
+              <div className="flex flex-wrap items-center gap-1.5 bg-teal-950/60 p-1.5 rounded-xl border border-teal-700/50">
+                <button 
+                  onClick={() => setActiveTab('generator')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5 ${activeTab === 'generator' ? 'bg-white text-teal-950 shadow-md' : 'text-teal-100 hover:bg-teal-800/60'}`}
+                >
+                  <span>📝 RPH Editor</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('ai')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5 ${activeTab === 'ai' ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md' : 'text-amber-300 hover:bg-teal-800/60'}`}
+                >
+                  <span>✨ AI & BBM Generator</span>
+                </button>
+                <button 
+                  onClick={() => setActiveTab('preview')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center space-x-1.5 ${activeTab === 'preview' ? 'bg-white text-teal-950 shadow-md' : 'text-teal-100 hover:bg-teal-800/60'}`}
+                >
+                  <span>🖨️ Official Print View</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6">
+            {activeTab === 'generator' && (
+              <div className="space-y-6">
+                <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+                      <span>Daily English Lesson Plan Builder</span>
+                      <div className="flex items-center space-x-2 ml-2">
+                        <span className="text-xs font-semibold text-slate-500">Active Year:</span>
+                        <select
+                          value={getCurrentYearKey()}
+                          onChange={(e) => {
+                            const newYr = e.target.value;
+                            setRphData(prev => ({ ...prev, year: `${newYr} Bestari` }));
+                            showToast(`Switched active year to ${newYr}`);
+                          }}
+                          className="bg-teal-50 text-teal-900 border border-teal-300 rounded-lg px-2.5 py-1 text-xs font-bold focus:ring-2 focus:ring-teal-600 focus:outline-none"
+                        >
+                          <option value="Year 1">Year 1 (Superminds 1)</option>
+                          <option value="Year 2">Year 2 (Superminds 1)</option>
+                          <option value="Year 3">Year 3 (Get Smart Plus 3)</option>
+                          <option value="Year 4">Year 4 (Get Smart Plus 4)</option>
+                          <option value="Year 5">Year 5 (English Plus 1)</option>
+                          <option value="Year 6">Year 6 (Academy Stars 6)</option>
+                        </select>
+                      </div>
+                    </h2>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Curriculum standards and topics dynamically match {getCurrentYearKey()}.
+                    </p>
+                  </div>
+                  <div className="flex items-center space-x-3">
+                    <button 
+                      onClick={() => setActiveTab('preview')}
+                      className="px-4 py-2 bg-teal-800 hover:bg-teal-900 text-white text-xs font-semibold rounded-xl shadow-sm transition-all"
+                    >
+                      Preview Official Format
+                    </button>
+                  </div>
+                </div>
+
+                {/* 1. Administrative Details */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="bg-slate-50 px-5 py-3 border-b border-slate-200">
+                    <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider">1. Administrative & Class Details</h3>
+                  </div>
+                  <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Subject</label>
+                      <input 
+                        type="text" 
+                        value={rphData.subject} 
+                        onChange={(e) => handleInputChange('subject', e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Date / Day</label>
+                      <input 
+                        type="text" 
+                        value={rphData.date} 
+                        onChange={(e) => handleInputChange('date', e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Time</label>
+                      <input 
+                        type="text" 
+                        value={rphData.time} 
+                        onChange={(e) => handleInputChange('time', e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Year / Class</label>
+                      <input 
+                        type="text" 
+                        value={rphData.year} 
+                        onChange={(e) => handleInputChange('year', e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none font-bold text-teal-900" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Number of Pupils</label>
+                      <input 
+                        type="text" 
+                        value={`${rphData.pupilsPresent}/${rphData.pupilsTotal}`} 
+                        onChange={(e) => {
+                          const parts = e.target.value.split('/');
+                          setRphData(prev => ({ ...prev, pupilsPresent: parts[0] || '', pupilsTotal: parts[1] || '' }));
+                        }}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-600 mb-1">Proficiency Level</label>
+                      <div className="flex space-x-1.5">
+                        <input 
+                          type="text" 
+                          value={rphData.proficiencyLevel} 
+                          onChange={(e) => handleInputChange('proficiencyLevel', e.target.value)}
+                          className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                        />
+                        <button 
+                          type="button"
+                          onClick={() => openPicker('proficiencyLevel', 'Proficiency Level', ['High Intermediate', 'Intermediate', 'Mixed Ability', 'Advanced', 'Basic / Remedial', 'Working towards A1', 'A1 Low', 'A1 Mid', 'A1 High', 'A2 Low', 'A2 Mid'])}
+                          className="px-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-lg border border-teal-200 text-xs font-semibold"
+                        >
+                          Select ▼
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 2. Curriculum Standards & Objectives */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="bg-slate-50 px-5 py-3 border-b border-slate-200">
+                    <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider">2. Curriculum Standards & Objectives ({getCurrentYearKey()})</h3>
+                  </div>
+                  <div className="p-5 space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Theme</label>
+                        <div className="flex space-x-1.5">
+                          <input 
+                            type="text" 
+                            value={rphData.theme} 
+                            onChange={(e) => handleInputChange('theme', e.target.value)}
+                            className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                          />
+                          <button 
+                            type="button"
+                            onClick={() => openPicker('theme', 'Curriculum Theme', ['World of Self, Family and Friends', 'World of Stories', 'World of Knowledge'])}
+                            className="px-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-lg border border-teal-200 text-xs font-semibold"
+                          >
+                            Select ▼
+                          </button>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Topic / Module</label>
+                        <div className="flex space-x-1.5">
+                          <input 
+                            type="text" 
+                            value={rphData.topic} 
+                            onChange={(e) => handleInputChange('topic', e.target.value)}
+                            className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none font-bold text-teal-900" 
+                          />
+                          <button 
+                            type="button"
+                            onClick={openTopicPicker}
+                            className="px-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-lg border border-teal-200 text-xs font-semibold"
+                          >
+                            Browse ▼
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Main Focus Skill</label>
+                        <div className="flex space-x-1.5">
+                          <input 
+                            type="text" 
+                            value={rphData.focusSkillsMain} 
+                            onChange={(e) => handleInputChange('focusSkillsMain', e.target.value)}
+                            className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                          />
+                          <button 
+                            type="button"
+                            onClick={() => openPicker('focusSkillsMain', 'Main Focus Skill', ['Listening', 'Speaking', 'Reading', 'Writing', 'Language Arts'])}
+                            className="px-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-lg border border-teal-200 text-xs font-semibold"
+                          >
+                            Select ▼
+                          </button>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-semibold text-slate-600 mb-1">Complementary Focus Skill</label>
+                        <div className="flex space-x-1.5">
+                          <input 
+                            type="text" 
+                            value={rphData.focusSkillsComp} 
+                            onChange={(e) => handleInputChange('focusSkillsComp', e.target.value)}
+                            className="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                          />
+                          <button 
+                            type="button"
+                            onClick={() => openPicker('focusSkillsComp', 'Complementary Focus Skill', ['Listening', 'Speaking', 'Reading', 'Writing', 'Language Arts'])}
+                            className="px-2.5 bg-teal-50 hover:bg-teal-100 text-teal-800 rounded-lg border border-teal-200 text-xs font-semibold"
+                          >
+                            Select ▼
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between items-center mb-1">
+                        <label className="block text-xs font-semibold text-slate-600">Pupils' Prior Knowledge</label>
+                        <button 
+                          type="button"
+                          onClick={() => handleRefineField('priorKnowledge', 'Prior Knowledge')}
+                          disabled={refiningFieldKey === 'priorKnowledge'}
+                          className="text-[11px] text-teal-800 hover:text-teal-950 font-bold"
+                        >
+                          {refiningFieldKey === 'priorKnowledge' ? 'Polishing...' : '✨ Refine Text (AI)'}
+                        </button>
+                      </div>
+                      <input 
+                        type="text" 
+                        value={rphData.priorKnowledge} 
+                        onChange={(e) => handleInputChange('priorKnowledge', e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Main Content Standard</label>
+                          <button 
+                            type="button" 
+                            onClick={() => openContentStandardPicker(true)}
+                            className="text-[11px] text-teal-700 hover:underline font-semibold"
+                          >
+                            Choose option ▼
+                          </button>
+                        </div>
+                        <textarea 
+                          rows="2"
+                          value={rphData.contentStandardMain} 
+                          onChange={(e) => handleInputChange('contentStandardMain', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none resize-none" 
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Complementary Content Standard</label>
+                          <button 
+                            type="button" 
+                            onClick={() => openContentStandardPicker(false)}
+                            className="text-[11px] text-teal-700 hover:underline font-semibold"
+                          >
+                            Choose option ▼
+                          </button>
+                        </div>
+                        <textarea 
+                          rows="2"
+                          value={rphData.contentStandardComp} 
+                          onChange={(e) => handleInputChange('contentStandardComp', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Main Learning Standard (by Skill)</label>
+                          <button 
+                            type="button" 
+                            onClick={() => openLearningStandardPicker(true)}
+                            className="text-[11px] text-teal-700 hover:underline font-semibold"
+                          >
+                            Choose option ▼
+                          </button>
+                        </div>
+                        <textarea 
+                          rows="2"
+                          value={rphData.learningStandardMain} 
+                          onChange={(e) => handleInputChange('learningStandardMain', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none resize-none" 
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Complementary Learning Standard</label>
+                          <button 
+                            type="button" 
+                            onClick={() => openLearningStandardPicker(false)}
+                            className="text-[11px] text-teal-700 hover:underline font-semibold"
+                          >
+                            Choose option ▼
+                          </button>
+                        </div>
+                        <textarea 
+                          rows="2"
+                          value={rphData.learningStandardComp} 
+                          onChange={(e) => handleInputChange('learningStandardComp', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                    {/* SMART Learning Objectives */}
+                    <div className="bg-emerald-50/60 p-4 rounded-xl border border-emerald-200 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <label className="block text-xs font-bold text-emerald-950">
+                          Learning Objectives (SMART) - By the end of the lesson, pupils will be able to:
+                        </label>
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center space-x-2">
+                          <span className="text-xs font-bold text-emerald-800 w-5">1.</span>
+                          <input 
+                            type="text" 
+                            value={rphData.lo1} 
+                            onChange={(e) => handleInputChange('lo1', e.target.value)}
+                            className="flex-1 bg-white border border-emerald-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none font-medium" 
+                          />
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-xs font-bold text-emerald-800 w-5">2.</span>
+                          <input 
+                            type="text" 
+                            value={rphData.lo2} 
+                            onChange={(e) => handleInputChange('lo2', e.target.value)}
+                            className="flex-1 bg-white border border-emerald-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none font-medium" 
+                          />
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-xs font-bold text-emerald-800 w-5">3.</span>
+                          <input 
+                            type="text" 
+                            value={rphData.lo3} 
+                            onChange={(e) => handleInputChange('lo3', e.target.value)}
+                            className="flex-1 bg-white border border-emerald-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none font-medium" 
+                          />
+                        </div>
+                      </div>
+
+                      <div className="mt-3 pt-3 border-t border-emerald-200">
+                        <span className="text-[11px] font-bold text-emerald-900 block mb-1.5">
+                          ✨ Have your own objective idea? Type it below and polish it with AI:
+                        </span>
+                        <div className="flex flex-col sm:flex-row gap-2">
+                          <input
+                            type="text"
+                            value={customObjectiveDraft}
+                            onChange={(e) => setCustomObjectiveDraft(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === 'Enter') handleRefineObjective(); }}
+                            placeholder="e.g. pupils can match 5 pictures to correct words based on text..."
+                            className="flex-1 bg-white border border-emerald-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-emerald-600 focus:outline-none"
+                          />
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={targetObjectiveSlot}
+                              onChange={(e) => setTargetObjectiveSlot(e.target.value)}
+                              className="bg-white border border-emerald-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-900 focus:outline-none"
+                            >
+                              <option value="lo1">Set as LO 1</option>
+                              <option value="lo2">Set as LO 2</option>
+                              <option value="lo3">Set as LO 3</option>
+                            </select>
+                            <button
+                              type="button"
+                              onClick={handleRefineObjective}
+                              disabled={isRefiningObjective || !customObjectiveDraft.trim()}
+                              className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white rounded-lg text-xs font-bold shadow-sm"
+                            >
+                              {isRefiningObjective ? 'Polishing...' : 'Polish & Insert'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Language Content (Vocabulary / Grammar)</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('languageContent', 'Language Content')}
+                            disabled={refiningFieldKey === 'languageContent'}
+                            className="text-[11px] text-teal-800 hover:text-teal-950 font-bold"
+                          >
+                            {refiningFieldKey === 'languageContent' ? 'Polishing...' : '✨ Refine Text'}
+                          </button>
+                        </div>
+                        <textarea 
+                          rows="3"
+                          value={rphData.languageContent} 
+                          onChange={(e) => handleInputChange('languageContent', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none resize-none" 
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Assessment (Formative)</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('assessment', 'Assessment')}
+                            disabled={refiningFieldKey === 'assessment'}
+                            className="text-[11px] text-teal-800 hover:text-teal-950 font-bold"
+                          >
+                            {refiningFieldKey === 'assessment' ? 'Polishing...' : '✨ Refine Text'}
+                          </button>
+                        </div>
+                        <textarea 
+                          rows="3"
+                          value={rphData.assessment} 
+                          onChange={(e) => handleInputChange('assessment', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Thinking Skills (HOTS)</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('hots', 'Thinking Skills (HOTS)')}
+                            disabled={refiningFieldKey === 'hots'}
+                            className="text-[10px] text-teal-800 font-bold"
+                          >
+                            Refine
+                          </button>
+                        </div>
+                        <input 
+                          type="text" 
+                          value={rphData.hots} 
+                          onChange={(e) => handleInputChange('hots', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Multiple Intelligences</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('multipleIntelligences', 'Multiple Intelligences')}
+                            disabled={refiningFieldKey === 'multipleIntelligences'}
+                            className="text-[10px] text-teal-800 font-bold"
+                          >
+                            Refine
+                          </button>
+                        </div>
+                        <input 
+                          type="text" 
+                          value={rphData.multipleIntelligences} 
+                          onChange={(e) => handleInputChange('multipleIntelligences', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Moral Values</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('moralValues', 'Moral Values')}
+                            disabled={refiningFieldKey === 'moralValues'}
+                            className="text-[10px] text-teal-800 font-bold"
+                          >
+                            Refine
+                          </button>
+                        </div>
+                        <input 
+                          type="text" 
+                          value={rphData.moralValues} 
+                          onChange={(e) => handleInputChange('moralValues', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Cross Curricular Elements (EMK)</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('emk', 'EMK')}
+                            disabled={refiningFieldKey === 'emk'}
+                            className="text-[10px] text-teal-800 font-bold"
+                          >
+                            Refine
+                          </button>
+                        </div>
+                        <input 
+                          type="text" 
+                          value={rphData.emk} 
+                          onChange={(e) => handleInputChange('emk', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Soft Skills (Kemahiran Insaniah)</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('softSkills', 'Soft Skills')}
+                            disabled={refiningFieldKey === 'softSkills'}
+                            className="text-[10px] text-teal-800 font-bold"
+                          >
+                            Refine
+                          </button>
+                        </div>
+                        <input 
+                          type="text" 
+                          value={rphData.softSkills} 
+                          onChange={(e) => handleInputChange('softSkills', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                        />
+                      </div>
+                      <div>
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="block text-xs font-semibold text-slate-600">Current Pedagogy (Amalan Masa Kini)</label>
+                          <button 
+                            type="button"
+                            onClick={() => handleRefineField('currentPedagogy', 'Current Pedagogy')}
+                            disabled={refiningFieldKey === 'currentPedagogy'}
+                            className="text-[10px] text-teal-800 font-bold"
+                          >
+                            Refine
+                          </button>
+                        </div>
+                        <input 
+                          type="text" 
+                          value={rphData.currentPedagogy} 
+                          onChange={(e) => handleInputChange('currentPedagogy', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none" 
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Teaching & Learning Steps */}
+                <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                  <div className="bg-slate-50 px-5 py-3 border-b border-slate-200">
+                    <h3 className="font-bold text-slate-800 text-xs uppercase tracking-wider">3. Teaching & Learning Steps (Prosedur PdP)</h3>
+                  </div>
+                  <div className="p-5 space-y-5">
+                    
+                    {/* Set Induction */}
+                    <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-xs uppercase tracking-wide text-teal-900">Set Induction</h4>
+                        <input 
+                          type="text" 
+                          value={rphData.setInductionTime} 
+                          onChange={(e) => handleInputChange('setInductionTime', e.target.value)}
+                          className="w-28 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-semibold" 
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Content</label>
+                          <input 
+                            type="text" 
+                            value={rphData.setInductionContent} 
+                            onChange={(e) => handleInputChange('setInductionContent', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Remarks (Teaching Aids, Moral Values, CCTS)</label>
+                          <input 
+                            type="text" 
+                            value={rphData.setInductionRemarks} 
+                            onChange={(e) => handleInputChange('setInductionRemarks', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">Teaching & Learning Activities</label>
+                        <textarea 
+                          rows="3"
+                          value={rphData.setInductionActivity} 
+                          onChange={(e) => handleInputChange('setInductionActivity', e.target.value)}
+                          className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                    {/* Presentation */}
+                    <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-xs uppercase tracking-wide text-teal-900">Presentation</h4>
+                        <input 
+                          type="text" 
+                          value={rphData.presentationTime} 
+                          onChange={(e) => handleInputChange('presentationTime', e.target.value)}
+                          className="w-28 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-semibold" 
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Content</label>
+                          <input 
+                            type="text" 
+                            value={rphData.presentationContent} 
+                            onChange={(e) => handleInputChange('presentationContent', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Remarks (Assessment of LO 1, Aids, Moral Values)</label>
+                          <input 
+                            type="text" 
+                            value={rphData.presentationRemarks} 
+                            onChange={(e) => handleInputChange('presentationRemarks', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">Teaching & Learning Activities</label>
+                        <textarea 
+                          rows="3"
+                          value={rphData.presentationActivity} 
+                          onChange={(e) => handleInputChange('presentationActivity', e.target.value)}
+                          className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                    {/* Practice */}
+                    <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-xs uppercase tracking-wide text-teal-900">Practice</h4>
+                        <input 
+                          type="text" 
+                          value={rphData.practiceTime} 
+                          onChange={(e) => handleInputChange('practiceTime', e.target.value)}
+                          className="w-28 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-semibold" 
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Content</label>
+                          <input 
+                            type="text" 
+                            value={rphData.practiceContent} 
+                            onChange={(e) => handleInputChange('practiceContent', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Remarks (Assessment of LO 2, Aids, Moral Values)</label>
+                          <input 
+                            type="text" 
+                            value={rphData.practiceRemarks} 
+                            onChange={(e) => handleInputChange('practiceRemarks', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">Teaching & Learning Activities</label>
+                        <textarea 
+                          rows="3"
+                          value={rphData.practiceActivity} 
+                          onChange={(e) => handleInputChange('practiceActivity', e.target.value)}
+                          className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                    {/* Production */}
+                    <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-xs uppercase tracking-wide text-teal-900">Production</h4>
+                        <input 
+                          type="text" 
+                          value={rphData.productionTime} 
+                          onChange={(e) => handleInputChange('productionTime', e.target.value)}
+                          className="w-28 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-semibold" 
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Content</label>
+                          <input 
+                            type="text" 
+                            value={rphData.productionContent} 
+                            onChange={(e) => handleInputChange('productionContent', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Remarks (Assessment of LO 3, Aids, Moral Values)</label>
+                          <input 
+                            type="text" 
+                            value={rphData.productionRemarks} 
+                            onChange={(e) => handleInputChange('productionRemarks', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">Teaching & Learning Activities</label>
+                        <textarea 
+                          rows="3"
+                          value={rphData.productionActivity} 
+                          onChange={(e) => handleInputChange('productionActivity', e.target.value)}
+                          className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                    {/* Closure */}
+                    <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/50 space-y-3">
+                      <div className="flex justify-between items-center">
+                        <h4 className="font-bold text-xs uppercase tracking-wide text-teal-900">Closure</h4>
+                        <input 
+                          type="text" 
+                          value={rphData.closureTime} 
+                          onChange={(e) => handleInputChange('closureTime', e.target.value)}
+                          className="w-28 bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-semibold" 
+                        />
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Content</label>
+                          <input 
+                            type="text" 
+                            value={rphData.closureContent} 
+                            onChange={(e) => handleInputChange('closureContent', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">Remarks (Moral Values, CCTS)</label>
+                          <input 
+                            type="text" 
+                            value={rphData.closureRemarks} 
+                            onChange={(e) => handleInputChange('closureRemarks', e.target.value)}
+                            className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs" 
+                          />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">Teaching & Learning Activities</label>
+                        <textarea 
+                          rows="3"
+                          value={rphData.closureActivity} 
+                          onChange={(e) => handleInputChange('closureActivity', e.target.value)}
+                          className="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs resize-none" 
+                        />
+                      </div>
+                    </div>
+
+                  </div>
+                </div>
+
+                <div className="flex justify-end space-x-3 pb-8">
+                  <button 
+                    onClick={() => setActiveTab('preview')}
+                    className="px-6 py-3 bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs rounded-xl shadow-md transition-all"
+                  >
+                    Save & Preview Official Format
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: AI & BBM ASSISTANT */}
+            {activeTab === 'ai' && (
+              <div className="max-w-3xl mx-auto space-y-6">
+                <div className="bg-gradient-to-br from-teal-900 to-emerald-900 text-white p-7 rounded-3xl shadow-xl relative overflow-hidden">
+                  <div className="relative z-10 space-y-2">
+                    <div className="inline-flex items-center space-x-2 bg-amber-400/20 text-amber-300 px-3 py-1 rounded-full text-xs font-semibold border border-amber-400/30">
+                      <span>✨ Gemini Multimodal AI & BBM Generator</span>
+                    </div>
+                    <h2 className="text-xl font-bold">Generate RPH Based on Text, Photos, or Documents</h2>
+                    <p className="text-xs text-teal-100 max-w-xl">
+                      Upload photos of textbook pages, worksheets, or realia (BBM), or provide instruction prompts. Gemini aligns the generated plan with your active RPH Editor settings.
+                    </p>
+                  </div>
+                </div>
+
+                {/* API Key Configuration Panel */}
+                <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex flex-col sm:flex-row items-center gap-3">
+                  <div className="flex-1 w-full">
+                    <label className="block text-[11px] font-bold text-amber-900 uppercase">
+                      Google Gemini API Key (Required for GitHub/Live sites)
+                    </label>
+                    <input
+                      type="password"
+                      placeholder="Paste your Gemini API key (AIzaSy...)"
+                      value={apiKey}
+                      onChange={(e) => {
+                        setApiKey(e.target.value);
+                        localStorage.setItem('gemini_api_key', e.target.value);
+                      }}
+                      className="w-full bg-white border border-amber-300 rounded-lg px-3 py-1.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    />
+                  </div>
+                  <a
+                    href="https://aistudio.google.com/app/apikey"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-3.5 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold shrink-0 transition-all shadow-sm"
+                  >
+                    Get Free Key ↗
+                  </a>
+                </div>
+
+                {/* Synchronized Editor Context Banner */}
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center space-x-2">
+                    <span className="font-bold text-slate-700">Editor Sync:</span>
+                    <span className="bg-teal-50 text-teal-800 px-2.5 py-1 rounded-lg border border-teal-200 font-bold">{rphData.year}</span>
+                    <span className="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-lg border border-slate-200 font-medium">{rphData.topic}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-slate-500">Main Skill:</span>
+                    <span className="font-bold text-teal-900">{rphData.focusSkillsMain}</span>
+                  </div>
+                </div>
+
+                {/* Input Mode Switcher */}
+                <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                  <div className="flex border-b border-slate-200 pb-3 gap-2">
+                    <button
+                      onClick={() => setInputMode('text')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${inputMode === 'text' ? 'bg-teal-800 text-white' : 'bg-slate-100 text-slate-600'}`}
+                    >
+                      Prompt Text
+                    </button>
+                    <button
+                      onClick={() => setInputMode('photos')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${inputMode === 'photos' ? 'bg-teal-800 text-white' : 'bg-slate-100 text-slate-600'}`}
+                    >
+                      BBM Photos ({uploadedPhotos.length})
+                    </button>
+                    <button
+                      onClick={() => setInputMode('files')}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${inputMode === 'files' ? 'bg-teal-800 text-white' : 'bg-slate-100 text-slate-600'}`}
+                    >
+                      Documents / PDFs ({uploadedFiles.length})
+                    </button>
+                  </div>
+
+                  {/* Photo Upload Area */}
+                  {inputMode === 'photos' && (
+                    <div className="space-y-3">
+                      <div className="border-2 border-dashed border-slate-300 hover:border-teal-600 rounded-xl p-5 text-center bg-slate-50 transition-all">
+                        <input
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={handlePhotoUpload}
+                          id="photo-input"
+                          className="hidden"
+                        />
+                        <label htmlFor="photo-input" className="cursor-pointer flex flex-col items-center space-y-2">
+                          <span className="text-2xl">📸</span>
+                          <span className="text-xs font-bold text-slate-700">Click to upload BBM / Textbook Photos</span>
+                          <span className="text-[11px] text-slate-400">Supports multiple JPG, PNG, WEBP images</span>
+                        </label>
+                      </div>
+
+                      {uploadedPhotos.length > 0 && (
+                        <div className="grid grid-cols-3 gap-2">
+                          {uploadedPhotos.map((p, idx) => (
+                            <div key={idx} className="relative rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+                              <img src={p.dataUrl} alt={p.name} className="w-full h-24 object-cover" />
+                              <button
+                                onClick={() => setUploadedPhotos(prev => prev.filter((_, i) => i !== idx))}
+                                className="absolute top-1 right-1 bg-red-600 text-white p-1 rounded-full text-[10px]"
+                              >
+                                ✕
+                              </button>
+                              <span className="text-[10px] block p-1 truncate text-slate-700 bg-white/90">{p.name}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* File Upload Area */}
+                  {inputMode === 'files' && (
+                    <div className="space-y-3">
+                      <div className="border-2 border-dashed border-slate-300 hover:border-teal-600 rounded-xl p-5 text-center bg-slate-50 transition-all">
+                        <input
+                          type="file"
+                          multiple
+                          accept=".txt,.md,.csv,.pdf,application/pdf"
+                          onChange={handleFileUpload}
+                          id="file-input"
+                          className="hidden"
+                        />
+                        <label htmlFor="file-input" className="cursor-pointer flex flex-col items-center space-y-2">
+                          <span className="text-2xl">📄</span>
+                          <span className="text-xs font-bold text-slate-700">Click to upload Reference Documents / DSKP PDFs</span>
+                          <span className="text-[11px] text-slate-400">Supports .pdf, .txt, .md, .csv files</span>
+                        </label>
+                      </div>
+
+                      {uploadedFiles.length > 0 && (
+                        <div className="space-y-1.5">
+                          {uploadedFiles.map((f, idx) => (
+                            <div key={idx} className="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs">
+                              <span className="font-medium text-slate-700 truncate">{f.name}</span>
+                              <button
+                                onClick={() => setUploadedFiles(prev => prev.filter((_, i) => i !== idx))}
+                                className="text-red-600 hover:text-red-800 p-1"
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Instruction Prompt Box */}
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
+                      Specific Prompt / Teacher's Instructions:
+                    </label>
+                    <textarea 
+                      rows="3"
+                      value={aiPrompt}
+                      onChange={(e) => setAiPrompt(e.target.value)}
+                      placeholder="e.g. Create a Year 4 RPH for Module 10 Unity in Diversity focusing on reading main ideas and opinion writing using the uploaded BBM worksheet..."
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs focus:ring-2 focus:ring-teal-600 focus:outline-none resize-none"
+                    />
+                  </div>
+
+                  <button 
+                    onClick={handleAiGenerate}
+                    disabled={isAiLoading}
+                    className="w-full py-3.5 bg-gradient-to-r from-teal-800 to-emerald-800 hover:from-teal-900 hover:to-emerald-900 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center justify-center space-x-2 disabled:opacity-50"
+                  >
+                    {isAiLoading ? (
+                      <span>Gemini AI is constructing your synchronized RPH...</span>
+                    ) : (
+                      <span>Generate Complete Aligned RPH</span>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: OFFICIAL PRINT VIEW (Arial 11pt, clean Lampiran A format) */}
+            {activeTab === 'preview' && (
+              <div className="space-y-6">
+                <div className="flex flex-wrap justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-slate-200 gap-3">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-800">Official RPH Print Preview</h2>
+                    <p className="text-[11px] text-slate-500">Formatted in Arial 11pt according to standard KSSR lesson plan guidelines.</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button 
+                      onClick={() => setActiveTab('generator')}
+                      className="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition-all"
+                    >
+                      Edit RPH
+                    </button>
+                    <button 
+                      onClick={copyForGoogleDocs}
+                      className="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs rounded-xl shadow-sm transition-all"
+                    >
+                      📋 Copy for Google Docs
+                    </button>
+                    <button 
+                      onClick={exportToWord}
+                      className="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all"
+                    >
+                      💾 Export to Word (.doc)
+                    </button>
+                    <button 
+                      onClick={() => window.print()}
+                      className="px-4 py-2 bg-teal-800 hover:bg-teal-900 text-white font-bold text-xs rounded-xl shadow-md transition-all"
+                    >
+                      🖨️ Print / Save as PDF
+                    </button>
+                  </div>
+                </div>
+
+                {/* Document Container */}
+                <div 
+                  id="print-area"
+                  className="bg-white p-8 md:p-12 rounded-2xl shadow-lg border border-slate-200 max-w-4xl mx-auto space-y-5 text-slate-900 print:shadow-none print:border-none print:p-0"
+                  style={{ fontFamily: 'Arial, Helvetica, sans-serif', fontSize: '11pt', lineHeight: '1.5' }}
+                >
+                  <div className="text-center border-b border-slate-400 pb-3">
+                    <h1 className="text-base font-extrabold uppercase tracking-wide text-slate-900">
+                      DAILY ENGLISH LANGUAGE LESSON PLAN
+                    </h1>
+                  </div>
+
+                  {/* Administrative Table */}
+                  <table className="w-full border-collapse border border-slate-400 text-[11pt]">
+                    <tbody>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50 w-1/4">Subject</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.subject}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Date / Day</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.date}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Time</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.time}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Year</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.year}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Number Of Pupils</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.pupilsPresent}/{rphData.pupilsTotal}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Proficiency Level</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.proficiencyLevel}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Theme</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.theme}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Topic</td>
+                        <td className="border border-slate-400 p-2 font-semibold" colSpan="3">{rphData.topic}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">
+                          Focus Skills<br/>
+                          <span className="font-normal text-[9pt] text-slate-500">L/S/R/W/LA</span>
+                        </td>
+                        <td className="border border-slate-400 p-2" colSpan="3">
+                          Main: {rphData.focusSkillsMain}<br/>
+                          Complementary: {rphData.focusSkillsComp}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Pupils' Prior Knowledge</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.priorKnowledge}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Content Standard</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">
+                          Main Skill: {rphData.contentStandardMain}<br/>
+                          Complementary Skill: {rphData.contentStandardComp}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Learning Standard</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">
+                          Main Skill: {rphData.learningStandardMain}<br/>
+                          Complementary Skill: {rphData.learningStandardComp}
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Learning Objectives (SMART)</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">
+                          By the end of the lesson, pupils will be able to:
+                          <ol className="list-decimal pl-5 mt-1 space-y-0.5">
+                            {rphData.lo1 && <li>{rphData.lo1}</li>}
+                            {rphData.lo2 && <li>{rphData.lo2}</li>}
+                            {rphData.lo3 && <li>{rphData.lo3}</li>}
+                          </ol>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Language Content</td>
+                        <td className="border border-slate-400 p-2 whitespace-pre-line" colSpan="3">{rphData.languageContent}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Assessment</td>
+                        <td className="border border-slate-400 p-2 whitespace-pre-line" colSpan="3">{rphData.assessment}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Thinking Skills (HOTS)</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.hots}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Multiple Intelligences</td>
+                        <td className="border border-slate-400 p-2 whitespace-pre-line" colSpan="3">{rphData.multipleIntelligences}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Moral values</td>
+                        <td className="border border-slate-400 p-2 whitespace-pre-line" colSpan="3">{rphData.moralValues}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Cross Curricular Elements (EMK)</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.emk}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Soft Skills (Kemahiran Insaniah)</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.softSkills}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold bg-slate-50">Current Pedagogy (Amalan Pedagogi Masa Kini)</td>
+                        <td className="border border-slate-400 p-2" colSpan="3">{rphData.currentPedagogy}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  {/* Procedures Table */}
+                  <table className="w-full border-collapse border border-slate-400 text-[11pt]">
+                    <thead>
+                      <tr className="bg-slate-50 text-left">
+                        <th className="border border-slate-400 p-2 w-[18%]">Steps/Time (Minutes)</th>
+                        <th className="border border-slate-400 p-2 w-[22%]">Content</th>
+                        <th className="border border-slate-400 p-2 w-[42%]">Teaching & Learning Activities</th>
+                        <th className="border border-slate-400 p-2 w-[18%]">Remarks</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold align-top">
+                          Set Induction<br/>
+                          <span className="font-normal text-[9pt] text-slate-500">({rphData.setInductionTime})</span>
+                        </td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.setInductionContent}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.setInductionActivity}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.setInductionRemarks}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold align-top">
+                          Presentation<br/>
+                          <span className="font-normal text-[9pt] text-slate-500">({rphData.presentationTime})</span>
+                        </td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.presentationContent}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.presentationActivity}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.presentationRemarks}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold align-top">
+                          Practice<br/>
+                          <span className="font-normal text-[9pt] text-slate-500">({rphData.practiceTime})</span>
+                        </td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.practiceContent}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.practiceActivity}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.practiceRemarks}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold align-top">
+                          Production<br/>
+                          <span className="font-normal text-[9pt] text-slate-500">({rphData.productionTime})</span>
+                        </td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.productionContent}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.productionActivity}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.productionRemarks}</td>
+                      </tr>
+                      <tr>
+                        <td className="border border-slate-400 p-2 font-bold align-top">
+                          Closure<br/>
+                          <span className="font-normal text-[9pt] text-slate-500">({rphData.closureTime})</span>
+                        </td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.closureContent}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.closureActivity}</td>
+                        <td className="border border-slate-400 p-2 align-top whitespace-pre-line">{rphData.closureRemarks}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+
+                  {/* Reflection & Comments */}
+                  <div className="border border-slate-400 p-4 rounded-xl space-y-6">
+                    <div>
+                      <h4 className="font-bold text-[10pt] uppercase tracking-wide text-slate-800 mb-1">Student's Reflection</h4>
+                      <div className="h-16 border-b border-dashed border-slate-300"></div>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-[10pt] uppercase tracking-wide text-slate-800 mb-1">Cooperating Teacher's / Supervisor's Comments</h4>
+                      <div className="h-16 border-b border-dashed border-slate-300"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
